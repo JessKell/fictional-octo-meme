@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Pomodoro</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:system-ui;
+  color:white;
+  transition:background 1s linear;
+  background:linear-gradient(180deg,#4facfe,#00f2fe);
+}
+
+.app{
+  text-align:center;
+}
+
+.timer{
+  font-size:5rem;
+  font-weight:700;
+  margin-bottom:20px;
+  transition:.3s;
+}
+
+.pulse{
+  animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.05);}
+  100%{transform:scale(1);}
+}
+
+button{
+  padding:12px 22px;
+  margin:6px;
+  border:none;
+  border-radius:12px;
+  font-size:1rem;
+  cursor:pointer;
+}
+
+.done{
+  animation:flash .8s ease 4;
+}
+
+@keyframes flash{
+  50%{opacity:.2;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <div id="timer" class="timer">25:00</div>
+
+  <button onclick="start()">Start</button>
+  <button onclick="pause()">Pause</button>
+  <button onclick="reset()">Reset</button>
+</div>
+
+<script>
+let total = 1500
+let time = total
+let interval = null
+
+function update(){
+  let m = Math.floor(time/60)
+  let s = time%60
+  timer.textContent =
+    `${m}:${s.toString().padStart(2,"0")}`
+
+  // progress 0 → 1
+  let p = 1 - time/total
+
+  // gradient shift
+  document.body.style.background =
+  `linear-gradient(180deg,
+  hsl(${200+100*p},80%,65%),
+  hsl(${160+100*p},80%,55%))`
+
+  // pulse when < 1 min
+  if(time < 60) timer.classList.add("pulse")
+
+  if(time<=0){
+    clearInterval(interval)
+    timer.classList.add("done")
+  }
+
+  time--
+}
+
+function start(){
+  if(interval) return
+  interval=setInterval(update,1000)
+}
+
+function pause(){
+  clearInterval(interval)
+  interval=null
+}
+
+function reset(){
+  pause()
+  time=total
+  timer.textContent="25:00"
+  timer.classList.remove("pulse","done")
+  document.body.style.background=
+    "linear-gradient(180deg,#4facfe,#00f2fe)"
+}
+</script>
+
+</body>
+</html>
